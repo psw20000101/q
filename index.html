@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>초딩 코인 투자 왕국 🪙 - 어린이 쉬운 주식/코인 게임</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Jua & Gaegu for Cute UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        jua: ['Jua', 'sans-serif'],
+                        gaegu: ['Gaegu', 'cursive'],
+                    },
+                    colors: {
+                        kidYellow: '#FFDE59',
+                        kidPink: '#FF914D',
+                        kidRed: '#FF5757',
+                        kidGreen: '#00C49F',
+                        kidBlue: '#38B6FF',
+                        kidBg: '#FFF9E6',
+                        cardBg: '#FFFFFF',
+                    },
+                    boxShadow: {
+                        pop: '0px 8px 0px #2B2B2B',
+                        popSm: '0px 4px 0px #2B2B2B',
+                        popBtn: '0px 5px 0px #1E1E1E'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFF9E6;
+            background-image: radial-gradient(#FFDE59 10%, transparent 11%);
+            background-size: 20px 20px;
+        }
+
+        /* Cute Bouncy Buttons */
+        .btn-bounce {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-bounce:active {
+            transform: translateY(4px);
+            box-shadow: 0px 1px 0px #1E1E1E !important;
+        }
+
+        /* Custom Animated Marquee */
+        .marquee-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 18s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFEAA7;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FFB800;
+            border-radius: 10px;
+            border: 2px solid #2B2B2B;
+        }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col justify-between select-none pb-6">
+
+    <!-- Top Kid Header -->
+    <header class="bg-yellow-400 border-b-4 border-black px-4 py-3 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <!-- Game Title & Mascot -->
+            <div class="flex items-center space-x-2">
+                <span class="text-4xl animate-bounce-slow">🪙</span>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl text-black tracking-wide drop-shadow-sm">초딩 코인 투자 왕국</h1>
+                    <p class="text-xs text-yellow-900 font-bold -mt-1">내 용돈으로 용돈 늘리기 게임! 🚀</p>
+                </div>
+            </div>
+
+            <!-- Player Rank / Level -->
+            <div class="bg-white border-2 border-black rounded-2xl px-4 py-1.5 shadow-popSm flex items-center space-x-3">
+                <span id="playerBadgeIcon" class="text-3xl">🐷</span>
+                <div>
+                    <div class="text-[11px] text-gray-500 font-bold">내 투자 등급</div>
+                    <div id="playerLevelTitle" class="text-base text-purple-700 font-black">아기 돼지저금통</div>
+                </div>
+            </div>
+
+            <!-- Game Control Buttons -->
+            <div class="flex items-center space-x-2 text-sm">
+                <button onclick="toggleAudio()" id="btnAudio" class="bg-white hover:bg-gray-100 border-2 border-black rounded-xl px-3 py-1.5 shadow-popSm btn-bounce text-xs flex items-center font-bold">
+                    <i id="audioIcon" class="fa-solid fa-volume-high mr-1 text-green-500"></i> 소리 ON
+                </button>
+                <button onclick="resetGame()" class="bg-red-400 hover:bg-red-500 text-white border-2 border-black rounded-xl px-3 py-1.5 shadow-popSm btn-bounce text-xs font-bold">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> 처음부터
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Kid News Ticker (돌발 소식) -->
+    <section class="bg-white border-b-4 border-black py-2 px-4 shadow-sm">
+        <div class="max-w-6xl mx-auto flex items-center">
+            <span class="bg-red-500 text-white border border-black rounded-full px-3 py-0.5 text-xs font-bold mr-3 shrink-0 flex items-center">
+                <i class="fa-solid fa-bullhorn mr-1 animate-pulse"></i> 코인 마을 소식
+            </span>
+            <div class="marquee-wrap text-sm text-black font-bold flex-1">
+                <div id="newsTicker" class="marquee-content text-purple-900">
+                    📢 Elon Doge가 강아지 코인 100만 개를 사서 우주선에 실었어요! 🚀 (+30%)
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Game Workspace -->
+    <main class="max-w-6xl mx-auto w-full p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+
+        <!-- LEFT: Coin Mascot Cards (3 Cols) -->
+        <section class="lg:col-span-4 flex flex-col gap-3">
+            <!-- Wallet Dashboard Card -->
+            <div class="bg-white border-4 border-black rounded-3xl p-4 shadow-pop relative overflow-hidden">
+                <div class="absolute -right-3 -top-3 opacity-10 text-8xl">💰</div>
+                <h2 class="text-lg font-black text-gray-700 mb-2 flex items-center">
+                    <i class="fa-solid fa-wallet text-yellow-500 mr-2 text-xl"></i> 내 용돈 지갑
+                </h2>
+                <div class="space-y-2 bg-yellow-50 border-2 border-black rounded-2xl p-3">
+                    <div class="flex justify-between items-center border-b border-gray-300 pb-1.5">
+                        <span class="text-xs text-gray-600 font-bold">남은 현금 (KRW)</span>
+                        <span id="myCash" class="text-xl font-black text-blue-600">100,000 원</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-gray-300 pb-1.5">
+                        <span class="text-xs text-gray-600 font-bold">코인 총 가치</span>
+                        <span id="myCoinValue" class="text-lg font-black text-purple-600">0 원</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-xs text-gray-800 font-bold">내 전체 자산</span>
+                        <span id="totalAsset" class="text-2xl font-black text-red-500">100,000 원</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs pt-1 bg-white px-2 py-1 rounded-xl border border-black">
+                        <span class="text-gray-500">수익률</span>
+                        <span id="totalProfitRate" class="font-black text-gray-700">0.00% ➡️</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coin Mascot Select List -->
+            <div class="bg-white border-4 border-black rounded-3xl p-4 shadow-pop flex-1 flex flex-col">
+                <h2 class="text-base font-black text-gray-700 mb-2 flex items-center justify-between">
+                    <span>🐶 코인 친구들 고르기</span>
+                    <span class="text-xs text-gray-400">클릭하면 바뀜!</span>
+                </h2>
+                <div id="coinListContainer" class="space-y-2 overflow-y-auto flex-1 pr-1">
+                    <!-- Dynamic Coin Items injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CENTER: Main Live Chart & Visual Graph (5 Cols) -->
+        <section class="lg:col-span-5 flex flex-col gap-3">
+            <div class="bg-white border-4 border-black rounded-3xl p-4 shadow-pop flex-1 flex flex-col justify-between">
+                <!-- Coin Header Info -->
+                <div class="flex items-center justify-between border-b-4 border-gray-100 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <span id="currentCoinIcon" class="text-5xl animate-bounce">🐶</span>
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <h2 id="currentCoinName" class="text-2xl font-black text-black">강아지 코인</h2>
+                                <span id="currentCoinTag" class="bg-yellow-200 border border-black text-xs font-bold px-2 py-0.5 rounded-full">DOGE</span>
+                            </div>
+                            <p id="currentCoinDesc" class="text-xs text-gray-500">멍멍! 우주로 날아가는 인기 코인!</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div id="currentCoinPrice" class="text-2xl font-black text-red-500">500원</div>
+                        <div id="currentCoinStatus" class="text-xs font-bold text-red-500">🚀 +0.0% (떡상중!)</div>
+                    </div>
+                </div>
+
+                <!-- Bouncy Chart Canvas Container -->
+                <div class="relative w-full h-64 bg-yellow-50/50 rounded-2xl p-2 border-2 border-black my-3 flex items-center justify-center">
+                    <canvas id="kidChart" class="w-full h-full"></canvas>
+                </div>
+
+                <!-- Easy Helper Cards / Tooltip Explainers -->
+                <div class="bg-blue-50 border-2 border-black rounded-2xl p-3 text-xs text-blue-900 space-y-1">
+                    <div class="font-black text-sm text-blue-800 flex items-center">
+                        <i class="fa-solid fa-lightbulb text-yellow-500 mr-1 text-base"></i> 쉬운 코인 공부 노트!
+                    </div>
+                    <p>• <span class="font-bold text-red-500">사기(매수)</span>: 코인을 사서 나중에 가격이 오르면 돈을 벌어요!</p>
+                    <p>• <span class="font-bold text-blue-500">팔기(매도)</span>: 코인을 팔아서 진짜 돈으로 바꿔요!</p>
+                    <p>• <span class="font-bold text-purple-600">반만 팔기(반익절)</span>: 안전하게 절반만 팔아서 용돈을 챙겨둬요! 🍕</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT: Easy Big Action Buttons (3 Cols) -->
+        <section class="lg:col-span-3 flex flex-col gap-3">
+            <div class="bg-white border-4 border-black rounded-3xl p-4 shadow-pop flex-1 flex flex-col justify-between">
+                <div>
+                    <h2 class="text-base font-black text-gray-700 mb-3 text-center">
+                        ⚡ 고민하지 말고 클릭! 주문하기
+                    </h2>
+
+                    <!-- How many coins held status -->
+                    <div class="bg-purple-100 border-2 border-black rounded-2xl p-3 mb-4 text-center">
+                        <span class="text-xs text-purple-800 font-bold block">내가 가진 이 코인 수량</span>
+                        <span id="holdingQtyText" class="text-2xl font-black text-purple-900">0 개</span>
+                        <div id="holdingAvgText" class="text-[11px] text-purple-700 mt-0.5">평균 산 가격: 0원</div>
+                    </div>
+
+                    <!-- Buy Buttons Group -->
+                    <div class="space-y-2 mb-4">
+                        <label class="text-xs font-black text-red-500 block text-center">🛒 코인 사기 (가격이 오를 것 같을 때)</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="buyCoin(1)" class="bg-red-400 hover:bg-red-500 text-white font-black text-base py-3 rounded-2xl border-2 border-black shadow-popBtn btn-bounce flex flex-col items-center justify-center">
+                                <span>🛒 1개 사기</span>
+                                <span id="buy1PriceTag" class="text-[10px] font-normal opacity-90">500원</span>
+                            </button>
+                            <button onclick="buyCoin('ALL')" class="bg-red-500 hover:bg-red-600 text-white font-black text-base py-3 rounded-2xl border-2 border-black shadow-popBtn btn-bounce flex flex-col items-center justify-center">
+                                <span>🔥 다 사기!</span>
+                                <span class="text-[10px] font-normal opacity-90">ALL IN!</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sell Buttons Group -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-black text-blue-500 block text-center">💰 코인 팔기 (이익 챙기거나 더 떨어지기 전에)</label>
+                        <button onclick="sellCoin('HALF')" class="w-full bg-purple-400 hover:bg-purple-500 text-white font-black text-base py-3 rounded-2xl border-2 border-black shadow-popBtn btn-bounce flex items-center justify-center space-x-1 mb-2">
+                            <span class="text-xl">🍕</span>
+                            <span>반만 팔기 (50% 용돈 챙기기!)</span>
+                        </button>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="sellCoin(1)" class="bg-blue-400 hover:bg-blue-500 text-white font-black text-base py-3 rounded-2xl border-2 border-black shadow-popBtn btn-bounce">
+                                💰 1개 팔기
+                            </button>
+                            <button onclick="sellCoin('ALL')" class="bg-blue-600 hover:bg-blue-700 text-white font-black text-base py-3 rounded-2xl border-2 border-black shadow-popBtn btn-bounce">
+                                💸 다 팔기
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Toast / Encouragement Speech Bubble -->
+                <div id="speechBubble" class="mt-4 bg-yellow-200 border-2 border-black rounded-2xl p-3 text-xs text-center font-bold text-yellow-900 relative">
+                    <span id="speechText">코인을 사서 왕국 최고의 부자가 되어보세요! 👑</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Kid Achievements Modal / Toast Overlay -->
+    <div id="kidModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white border-4 border-black rounded-3xl p-6 max-w-sm w-full text-center shadow-pop relative animate-bounce-slow">
+            <div id="modalEmoji" class="text-6xl mb-2">🎉</div>
+            <h3 id="modalTitle" class="text-2xl font-black text-black mb-1">축하합니다!</h3>
+            <p id="modalBody" class="text-sm font-bold text-gray-600 mb-5 leading-relaxed">레벨이 올랐어요!</p>
+            <button onclick="closeKidModal()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-black border-2 border-black font-black py-3 rounded-2xl text-base shadow-popBtn btn-bounce">
+                신난다! 확인 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Game State Core
+        let gameState = {
+            cash: 100000, // Starting pocket money: 100,000 Won (10만원)
+            soundEnabled: true,
+            currentCoinKey: 'DOGE',
+            coins: {
+                DOGE: { name: '강아지 코인', tag: 'DOGE', icon: '🐶', price: 500, history: [], desc: '멍멍! 우주선 타고 떡상하는 코인!', qty: 0, avgPrice: 0, volatility: 0.05 },
+                CAT: { name: '고양이 코인', tag: 'CAT', icon: '🐱', price: 1200, history: [], desc: '야옹~ 귀여워서 정이 가는 코인!', qty: 0, avgPrice: 0, volatility: 0.03 },
+                SPACE: { name: '우주선 코인', tag: 'SHIP', icon: '🚀', price: 5000, history: [], desc: '피웅~! 변동이 엄청 심한 일확천금 코인!', qty: 0, avgPrice: 0, volatility: 0.09 },
+                BIT: { name: '비트코인 삼촌', tag: 'BIT', icon: '👨‍🦱', price: 20000, history: [], desc: '든든하고 단단한 대장 코인 삼촌!', qty: 0, avgPrice: 0, volatility: 0.02 }
+            }
+        };
+
+        // Level Ranks based on total asset
+        const levelRanks = [
+            { min: 0, title: '아기 돼지저금통 🐷', icon: '🐷' },
+            { min: 120000, title: '티끌모아 태산 🏔️', icon: '🏔️' },
+            { min: 200000, title: '꼬마 워렌버핏 📈', icon: '🎩' },
+            { min: 500000, title: '코인 왕자/공주님 👑', icon: '👑' },
+            { min: 1000000, title: '우주 최고 은하계 부자 🌌', icon: '🌌' }
+        ];
+
+        let currentRankIndex = 0;
+        let chartInstance;
+        let audioCtx = null;
+
+        // Sound Effects synth via Web Audio API (No external sound files required)
+        function playSound(type) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'buy') {
+                    // Happy Ding-Ding!
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.1); // E5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                } else if (type === 'sell') {
+                    // Money Cha-Ching sound
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, now); // A5
+                    osc.frequency.exponentialRampToValueAtTime(1318.51, now + 0.15); // E6
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'levelup') {
+                    // Fanfare Fanfare
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(554.37, now + 0.1);
+                    osc.frequency.setValueAtTime(659.25, now + 0.2);
+                    osc.frequency.setValueAtTime(880, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                }
+            } catch(e) {
+                console.log('Audio init error', e);
+            }
+        }
+
+        function toggleAudio() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const btn = document.getElementById('btnAudio');
+            const icon = document.getElementById('audioIcon');
+            if(gameState.soundEnabled) {
+                btn.innerHTML = `<i class="fa-solid fa-volume-high mr-1 text-green-500"></i> 소리 ON`;
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-volume-xmark mr-1 text-red-500"></i> 소리 OFF`;
+            }
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            initChart();
+            seedInitialCoinHistory();
+            renderCoinList();
+            updateCoinDisplay();
+            updateWalletUI();
+
+            // Price Movement Loop (Every 1.2 sec)
+            setInterval(updatePrices, 1200);
+
+            // Random Kid News Events (Every 8 sec)
+            setInterval(triggerRandomNews, 8000);
+        };
+
+        // Initialize Chart.js
+        function initChart() {
+            const ctx = document.getElementById('kidChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 20}, (_, i) => `${i+1}초`),
+                    datasets: [{
+                        label: '코인 가격',
+                        data: [],
+                        borderColor: '#FF5757',
+                        borderWidth: 4,
+                        backgroundColor: 'rgba(255, 87, 87, 0.15)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#FF5757',
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { display: false },
+                        y: {
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            ticks: {
+                                font: { family: 'Jua', size: 12 },
+                                color: '#2B2B2B',
+                                callback: function(value) { return value.toLocaleString() + '원'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Seed Chart History
+        function seedInitialCoinHistory() {
+            Object.keys(gameState.coins).forEach(key => {
+                let p = gameState.coins[key].price;
+                const arr = [];
+                for(let i = 0; i < 20; i++) {
+                    const change = (Math.random() - 0.48) * gameState.coins[key].volatility;
+                    p = Math.max(10, Math.round(p * (1 + change)));
+                    arr.push(p);
+                }
+                gameState.coins[key].history = arr;
+                gameState.coins[key].price = p;
+            });
+        }
+
+        // Price Update Simulation Loop
+        function updatePrices() {
+            Object.keys(gameState.coins).forEach(key => {
+                const coin = gameState.coins[key];
+                const change = (Math.random() - 0.49) * coin.volatility;
+                let newPrice = Math.max(10, Math.round(coin.price * (1 + change)));
+
+                coin.price = newPrice;
+                coin.history.push(newPrice);
+                if(coin.history.length > 20) coin.history.shift();
+            });
+
+            updateChartDisplay();
+            renderCoinList();
+            updateCoinDisplay();
+            updateWalletUI();
+        }
+
+        // Random News Events for Kids
+        function triggerRandomNews() {
+            const keys = Object.keys(gameState.coins);
+            const targetKey = keys[Math.floor(Math.random() * keys.length)];
+            const coin = gameState.coins[targetKey];
+            const isUp = Math.random() > 0.45;
+
+            const upNews = [
+                `Elon Doge가 ${coin.name}을 타고 달나라 여행을 가요! 🚀 (+25%)`,
+                `학교 앞 문방구에서 ${coin.name}으로 떡볶이를 사먹을 수 있게 됐어요! 🍢 (+15%)`,
+                `인기 유튜버가 ${coin.name}이 제일 멋지다고 칭찬했어요! 🌟 (+20%)`,
+                `우주 외계인이 ${coin.name} 10만 개를 선물받았대요! 👽 (+30%)`
+            ];
+
+            const downNews = [
+                `귀여운 고양이가 서버 랜선을 꽉 물어뜯었어요! 🐾 (-15%)`,
+                `문방구 아저씨가 오늘 ${coin.name} 결제를 잠시 쉰대요! 🏪 (-10%)`,
+                `소나기가 내려서 코인 캐릭터들이 우산을 쓰러 갔어요! ☔ (-20%)`
+            ];
+
+            const newsList = isUp ? upNews : downNews;
+            const chosenNews = newsList[Math.floor(Math.random() * newsList.length)];
+
+            // Apply Price Effect
+            const multiplier = isUp ? (1 + Math.random() * 0.2 + 0.1) : (1 - Math.random() * 0.15 - 0.05);
+            coin.price = Math.max(10, Math.round(coin.price * multiplier));
+
+            document.getElementById('newsTicker').innerText = `📢 [속보] ${chosenNews}`;
+            speakSpeechBubble(`속보 발생! ${coin.name} 소식을 확인해봐! 📢`);
+        }
+
+        // Update Chart Visuals
+        function updateChartDisplay() {
+            const coin = gameState.coins[gameState.currentCoinKey];
+            chartInstance.data.labels = coin.history.map((_, i) => `${i+1}`);
+            chartInstance.data.datasets[0].data = coin.history;
+
+            const firstP = coin.history[0];
+            const currP = coin.price;
+            const isUp = currP >= firstP;
+
+            const color = isUp ? '#FF5757' : '#38B6FF';
+            chartInstance.data.datasets[0].borderColor = color;
+            chartInstance.data.datasets[0].pointBackgroundColor = color;
+            chartInstance.data.datasets[0].backgroundColor = isUp ? 'rgba(255, 87, 87, 0.15)' : 'rgba(56, 182, 255, 0.15)';
+
+            chartInstance.update('none');
+        }
+
+        // Render Coin Selector Cards
+        function renderCoinList() {
+            const container = document.getElementById('coinListContainer');
+            container.innerHTML = '';
+
+            Object.keys(gameState.coins).forEach(key => {
+                const coin = gameState.coins[key];
+                const firstP = coin.history[0] || coin.price;
+                const pct = (((coin.price - firstP) / firstP) * 100).toFixed(1);
+                const isUp = pct >= 0;
+                const isSelected = key === gameState.currentCoinKey;
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-2 cursor-pointer transition flex items-center justify-between ${
+                    isSelected ? 'bg-yellow-200 border-black shadow-popSm' : 'bg-gray-50 border-gray-300 hover:bg-yellow-50'
+                }`;
+                card.onclick = () => selectCoin(key);
+
+                card.innerHTML = `
+                    <div class="flex items-center space-x-2">
+                        <span class="text-3xl">${coin.icon}</span>
+                        <div>
+                            <div class="font-black text-sm text-black">${coin.name}</div>
+                            <div class="text-[10px] text-gray-500 font-bold">보유: ${coin.qty}개</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-black text-sm text-black">${coin.price.toLocaleString()}원</div>
+                        <div class="text-xs font-bold ${isUp ? 'text-red-500' : 'text-blue-500'}">
+                            ${isUp ? '🚀 +' : '📉 '}${pct}%
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectCoin(key) {
+            gameState.currentCoinKey = key;
+            updateChartDisplay();
+            renderCoinList();
+            updateCoinDisplay();
+        }
+
+        // Update Center Detail View
+        function updateCoinDisplay() {
+            const coin = gameState.coins[gameState.currentCoinKey];
+            document.getElementById('currentCoinIcon').innerText = coin.icon;
+            document.getElementById('currentCoinName').innerText = coin.name;
+            document.getElementById('currentCoinTag').innerText = coin.tag;
+            document.getElementById('currentCoinDesc').innerText = coin.desc;
+            document.getElementById('currentCoinPrice').innerText = `${coin.price.toLocaleString()}원`;
+
+            const firstP = coin.history[0] || coin.price;
+            const pct = (((coin.price - firstP) / firstP) * 100).toFixed(1);
+            const isUp = pct >= 0;
+
+            const statusElem = document.getElementById('currentCoinStatus');
+            statusElem.innerText = `${isUp ? '🚀 +' : '📉 '}${pct}% (${isUp ? '떡상중!' : '떡락중!'})`;
+            statusElem.className = `text-xs font-bold ${isUp ? 'text-red-500' : 'text-blue-500'}`;
+
+            document.getElementById('buy1PriceTag').innerText = `${coin.price.toLocaleString()}원`;
+            document.getElementById('holdingQtyText').innerText = `${coin.qty} 개`;
+            document.getElementById('holdingAvgText').innerText = `평균 산 가격: ${Math.round(coin.avgPrice).toLocaleString()}원`;
+        }
+
+        // Buy Logic
+        function buyCoin(mode) {
+            const coin = gameState.coins[gameState.currentCoinKey];
+            let buyQty = 0;
+
+            if (mode === 1) {
+                buyQty = 1;
+            } else if (mode === 'ALL') {
+                buyQty = Math.floor(gameState.cash / coin.price);
+            }
+
+            if (buyQty <= 0) {
+                speakSpeechBubble("돈이 부족해요! 다른 코인을 팔거나 1개만 사보세요! 😅");
+                return;
+            }
+
+            const totalCost = buyQty * coin.price;
+            if (totalCost > gameState.cash) {
+                speakSpeechBubble("용돈 지갑에 돈이 모자라요! 💰");
+                return;
+            }
+
+            // Execute Buy
+            gameState.cash -= totalCost;
+            const currentTotalVal = coin.qty * coin.avgPrice;
+            coin.qty += buyQty;
+            coin.avgPrice = (currentTotalVal + totalCost) / coin.qty;
+
+            playSound('buy');
+            speakSpeechBubble(`${coin.name} ${buyQty}개 사기 완료! 🚀 가격아 올라라~!`);
+            updateCoinDisplay();
+            updateWalletUI();
+        }
+
+        // Sell Logic (1개 팔기, 반만 팔기 50%, 다 팔기 100%)
+        function sellCoin(mode) {
+            const coin = gameState.coins[gameState.currentCoinKey];
+
+            if (coin.qty <= 0) {
+                speakSpeechBubble("팔 코인이 없어요! 먼저 코인을 사야 해요! 🛒");
+                return;
+            }
+
+            let sellQty = 0;
+            if (mode === 1) {
+                sellQty = 1;
+            } else if (mode === 'HALF') {
+                sellQty = Math.ceil(coin.qty / 2);
+            } else if (mode === 'ALL') {
+                sellQty = coin.qty;
+            }
+
+            if (sellQty > coin.qty) sellQty = coin.qty;
+
+            const totalEarned = sellQty * coin.price;
+            gameState.cash += totalEarned;
+            coin.qty -= sellQty;
+
+            if (coin.qty <= 0) {
+                coin.qty = 0;
+                coin.avgPrice = 0;
+            }
+
+            playSound('sell');
+
+            if (mode === 'HALF') {
+                speakSpeechBubble(`🍕 반만 팔기 성공! 안전하게 ${totalEarned.toLocaleString()}원 용돈 확보!`);
+            } else {
+                speakSpeechBubble(`💰 ${coin.name} ${sellQty}개 팔기 완료! 돈이 지갑으로 들어왔어요!`);
+            }
+
+            updateCoinDisplay();
+            updateWalletUI();
+        }
+
+        // Speech Bubble Helper
+        function speakSpeechBubble(msg) {
+            document.getElementById('speechText').innerText = msg;
+        }
+
+        // Wallet & Rank UI Refresh
+        function updateWalletUI() {
+            let totalCoinValue = 0;
+            Object.keys(gameState.coins).forEach(key => {
+                const c = gameState.coins[key];
+                totalCoinValue += (c.qty * c.price);
+            });
+
+            const totalAsset = gameState.cash + totalCoinValue;
+            const initialMoney = 100000;
+            const profitRate = (((totalAsset - initialMoney) / initialMoney) * 100).toFixed(2);
+            const isProfit = totalAsset >= initialMoney;
+
+            document.getElementById('myCash').innerText = `${Math.round(gameState.cash).toLocaleString()} 원`;
+            document.getElementById('myCoinValue').innerText = `${Math.round(totalCoinValue).toLocaleString()} 원`;
+            document.getElementById('totalAsset').innerText = `${Math.round(totalAsset).toLocaleString()} 원`;
+
+            const profitElem = document.getElementById('totalProfitRate');
+            profitElem.innerText = `${isProfit ? '+' : ''}${profitRate}% ${isProfit ? '🔥 떡상!' : '🌧️ 손해중'}`;
+            profitElem.className = `font-black ${isProfit ? 'text-red-500' : 'text-blue-500'}`;
+
+            // Check Rank Level Up
+            checkLevelUp(totalAsset);
+        }
+
+        // Kid Level Up System
+        function checkLevelUp(totalAsset) {
+            for (let i = levelRanks.length - 1; i >= 0; i--) {
+                if (totalAsset >= levelRanks[i].min) {
+                    if (currentRankIndex < i) {
+                        currentRankIndex = i;
+                        triggerLevelUpModal(levelRanks[i]);
+                    }
+                    break;
+                }
+            }
+        }
+
+        function triggerLevelUpModal(rankObj) {
+            playSound('levelup');
+            document.getElementById('playerBadgeIcon').innerText = rankObj.icon;
+            document.getElementById('playerLevelTitle').innerText = rankObj.title;
+
+            document.getElementById('modalEmoji').innerText = rankObj.icon;
+            document.getElementById('modalTitle').innerText = `투자 등급 상승!`;
+            document.getElementById('modalBody').innerText = `축하합니다! 자산이 늘어나서 [${rankObj.title}] 등급이 되셨어요! 👑`;
+            document.getElementById('kidModal').classList.remove('hidden');
+        }
+
+        function closeKidModal() {
+            document.getElementById('kidModal').classList.add('hidden');
+        }
+
+        // Restart / Reset Game
+        function resetGame() {
+            if (confirm('처음부터 다시 10만원으로 시작할까요?')) {
+                gameState.cash = 100000;
+                Object.keys(gameState.coins).forEach(key => {
+                    gameState.coins[key].qty = 0;
+                    gameState.coins[key].avgPrice = 0;
+                });
+                currentRankIndex = 0;
+                document.getElementById('playerBadgeIcon').innerText = levelRanks[0].icon;
+                document.getElementById('playerLevelTitle').innerText = levelRanks[0].title;
+                
+                seedInitialCoinHistory();
+                updateCoinDisplay();
+                updateWalletUI();
+                renderCoinList();
+                speakSpeechBubble("게임이 새로 시작되었습니다! 10만원으로 부자가 되어보세요!");
+            }
+        }
+    </script>
+</body>
+</html>
